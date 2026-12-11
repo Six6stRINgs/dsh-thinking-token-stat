@@ -12,8 +12,8 @@ const SRC = readFileSync(new URL("../lib/client.js", import.meta.url), "utf8");
 
 // ── minimal React stubs ─────────────────────────────────────────────────
 // State cells persist across the two commits `mount()` performs and reset between
-// mounts, so effects that call setState are observable (the dock resolves the shipped
-// stats row in an effect before it portals into it).
+// mounts, so effects that call setState are observable (the explanation card is measured
+// in an effect before it is placed).
 let cells = [];
 let cursor = 0;
 /** Which panel `mount()` opens; the dock's view state carries this sentinel. */
@@ -65,18 +65,20 @@ const layout = {
   cardHeight: 190
 };
 let captured = null;
-let rowStub = null;
 const fakeWindow = {
   __ModuleLoader__: { load: (obj) => { captured = obj; } },
   get innerWidth() { return layout.viewport.width; },
   get innerHeight() { return layout.viewport.height; }
 };
+// Every selector the plugin looks up, so a test can prove it no longer hunts for a
+// container to portal into (the pre-rc.3 `[data-composer-stats]` row).
+const queried = [];
 const documentStub = {
   documentElement: { lang: process.env.DSH_TEST_LANG || "en" },
   body: {},
   addEventListener: () => {},
   removeEventListener: () => {},
-  querySelector: (selector) => (selector === "[data-composer-stats]" ? rowStub : null),
+  querySelector: (selector) => { queried.push(selector); return null; },
   createElement: () => ({ setAttribute: () => {}, textContent: "" }),
   head: { appendChild: () => {} },
 };
@@ -939,6 +941,26 @@ const L = {
   assert(legacyEl.props.style === undefined, "legacy host does not set CSS anchorName");
   assert(legacyPanel.props["data-anchored"] === undefined && legacyPanel.props.style.left === 42 && legacyPanel.props.style.top === 84,
     "legacy host preserves useAnchoredPosition placement");
+}
+
+// 20. the readout is the dock entry itself, not a portal into a host row
+{
+  // 0.2.2-rc.3+ replaced the `[data-composer-stats]` row with a list slot whose outlet is
+  // layout-neutral, so an entry's root element is already a flex child of the statistics
+  // row. The readout must therefore be handed back as the entry root, and the half must
+  // not go looking for a container to move itself into: that probe used to run on every
+  // composer render and now matches nothing at all.
+  queried.length = 0;
+  const projections = PROJECTIONS(viewOf([reportedRow(0, 300, 500, 0)], ["a/one"]));
+  const el = mountTracked(projections);
+  assert(el.props["data-thinking-dock"] === true && el.props.className === "dsh-tdock-anchor",
+    "the entry root is the readout anchor, got: " + String(el.props.className));
+  assert(!queried.includes("[data-composer-stats]"),
+    "the readout no longer probes for the pre-rc.3 stats row, queried: " + JSON.stringify(queried));
+  // The one container the half still needs is the panel's dismissal target, and that is
+  // an element ref, not a query.
+  assert(queried.every((selector) => selector.indexOf("[data-turn-") === 0),
+    "no other container lookups on the dock path, queried: " + JSON.stringify(queried));
 }
 
 console.log(`All ${pass} assertions passed.`);
