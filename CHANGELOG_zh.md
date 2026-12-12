@@ -2,11 +2,12 @@
 
 每个发布版本一行。1.0.2 之前的版本仅用于开发，从未发布到 npm。
 
-## 1.1.5 —— 2026-11-15
+## 1.1.5 —— 2026-12-12
 
 - 适配 DeepSeek Harness `0.2.2-rc.3`（桌面端与 Web 端），并将引擎版本要求更新为 `dsh >= 0.2.2-rc.3`：
   - 将已移除的 `primitives.useAnchoredPosition` 替换为原生 CSS Anchor Positioning（`anchorName` / `positionAnchor` / `@position-try`），严格对齐官方 `stat-dialog.module.css` 的视口边界与自动避让规则（同时保留对旧版宿主 `useAnchoredPosition` 的可选回退）。
   - 适配新版拆分后的 `conversation.composer.dock` 独立条目布局（`order: 2`、对齐官方 `var(--dsw-radius-sm)` 圆角与次级胶囊字号）。
+  - 底栏读数改为纯粹的 dock 条目：slot 出口是 `display:contents` 锚点，条目本身已经在统计行内；随该行一并移除 `[data-composer-stats]` 探测、portal 与 keep-last 观察器（rc.3 起已无匹配，却仍在每次渲染时执行）。
   - 兼容新版 `primitives` 图标导出命名（`IconThinkOutlineRegular`、`IconChevronRightOutlineRegular`、`IconChevronLeftOutlineRegular`、`IconRightUpOutlineRegular`），并保留旧图标名与内置 SVG 回退。
   - 补充捕获阶段的外部 `click` 关闭监听（与 `pointerdown`、`Escape` 协同），确保通过键盘激活底栏其他统计控件时面板能正常收起。
 

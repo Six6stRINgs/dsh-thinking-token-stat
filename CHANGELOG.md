@@ -3,11 +3,12 @@
 One line per released version. Versions before 1.0.2 were development-only and
 were never published to npm.
 
-## 1.1.5 — 2026-11-15
+## 1.1.5 — 2026-12-12
 
 - Adapted to DeepSeek Harness `0.2.2-rc.3` (Desktop and Web) and updated the engine requirement to `dsh >= 0.2.2-rc.3`:
   - Replaced the removed `primitives.useAnchoredPosition` hook with native CSS Anchor Positioning (`anchorName` / `positionAnchor` / `@position-try`), matching DSH's `stat-dialog.module.css` layout-viewport bounds and fallback placement (while keeping an optional fallback if an older host exposes `useAnchoredPosition`).
   - Adapted to the split `conversation.composer.dock` pill architecture (`order: 2`, `var(--dsw-radius-sm)` corner radius, secondary pill sizing) after `[data-composer-stats]` was replaced by individual dock entries.
+  - The readout is now simply one of those entries: the slot outlet is a `display:contents` anchor, so an entry already sits in the statistics row. The `[data-composer-stats]` probe, the portal and the keep-last observer went with the row — they matched nothing from rc.3 on, yet ran on every composer render.
   - Added support for the updated `primitives` icon exports (`IconThinkOutlineRegular`, `IconChevronRightOutlineRegular`, `IconChevronLeftOutlineRegular`, `IconRightUpOutlineRegular`) while preserving legacy icon names and inline SVG fallbacks.
   - Added capture-phase outside-click dismissal alongside `pointerdown` and `Escape` so keyboard activation of sibling dock controls closes the popover cleanly.
 
